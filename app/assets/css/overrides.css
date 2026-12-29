@@ -1,0 +1,47 @@
+/*
+ * Global overrides, loaded after main.css: bg-default, font weights, and the frosted
+ * glass behind the navbar and the privacy notice. The page background is in main.css.
+ */
+
+/* Force override bg-default */
+[class*="bg-default"],
+.bg-default {
+  background-color: #111111 !important;
+}
+
+html.light [class*="bg-default"],
+html.light .bg-default {
+  background-color: #f5f5f5 !important;
+}
+
+/* Fix bold text by resetting font-weight globally */
+:where(html, body, #__nuxt, #__nuxt *) {
+  font-weight: 400;
+}
+
+strong, b, th {
+  font-weight: 700;
+}
+
+/* Frosted glass on the navbar and on the privacy notice at the bottom of the page */
+#__nuxt > [data-navbar],
+#__nuxt > [data-privacy-notice] {
+  background-color: rgba(17, 17, 17, 0.7) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+html.light #__nuxt > [data-navbar],
+html.light #__nuxt > [data-privacy-notice] {
+  background-color: rgba(245, 245, 245, 0.7) !important;
+}
+
+/* Pages with a DotField background: let the dots show through the navbar while
+ * it's docked at the top. Once scrolled into the floating pill, the frosted
+ * glass comes back so page content under it stays readable.
+ * The class is set by DotField.vue through its navPassthrough prop. */
+html.dot-field-active #__nuxt > [data-navbar]:not(.navbar-scrolled) {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

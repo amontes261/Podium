@@ -1,2 +1,196 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+/*
+ * Site font: Apple devices keep their system font, SF Pro. Everyone else gets
+ * Inter, the closest web font to it. Without this, system-ui made Windows render
+ * Segoe UI. Inter is self-hosted by @nuxt/fonts, set up under `fonts` in
+ * nuxt.config.ts, and only downloaded by browsers that actually fall through to it.
+ */
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* 
+ * Override Nuxt UI's background at the CSS variable level
+ * These variables control bg-default and other background utilities
+ */
+
+:root {
+  --ui-bg: #111111 !important;
+  --background-color-default: #111111 !important;
+}
+
+/*
+ * Long-form body text on the About intro and project detail pages. Tune the look of
+ * reading text here: weight 500 is a hair bolder than normal, and opacity 1
+ * keeps the text fully opaque instead of dimmed.
+ */
+:root {
+  --prose-weight: 500;
+  --prose-opacity: 1;
+  /* Emphasis inside that text has to stay a clear step above the body weight. Bold sits
+     two steps above, as before. Links and italics sit one step above. */
+  --prose-strong-weight: 800;
+  --prose-link-weight: 600;
+  --prose-italic-weight: 600;
+}
+
+/*
+ * Accent colors, the same in both themes. The gradient is the one on titles, the
+ * sliding filter pills and the main buttons. The tint is the track behind those pills.
+ */
+:root {
+  --accent: #3b82f6;
+  --accent-light: #60a5fa;
+  --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+  --accent-tint: rgba(59, 130, 246, 0.1);
+}
+
+html.light {
+  --ui-bg: #f5f5f5 !important;
+  --background-color-default: #f5f5f5 !important;
+}
+
+/* Reset and box-sizing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Page background & text color. Only html, body and #__nuxt are forced. Everything
+   inside inherits the color and sits on this background. These used to also force
+   #__nuxt > * and #__nuxt > * > *, which overrode the skip link, the mobile menu and
+   the loading overlay's own backgrounds. html[class] and html:not(.light) are the
+   stronger selectors from overrides.css, which used to repeat these background rules. */
+html,
+html[class],
+html.dark,
+html:not(.light),
+body,
+#__nuxt {
+  background-color: #111111 !important;
+  color: #ffffff;
+  color-scheme: dark !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html.light,
+html.light body,
+html.light #__nuxt {
+  background-color: #f5f5f5 !important;
+  color: #111111;
+  color-scheme: light !important;
+}
+
+/* Gradient text, for page titles and headings */
+.text-gradient {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Override Tailwind's bg-default utility class */
+.bg-default {
+  background-color: #111111 !important;
+}
+
+html.light .bg-default {
+  background-color: #f5f5f5 !important;
+}
+
+/* Layout backgrounds for all three layouts in layouts/*.vue. This is the only place they're set. */
+.layout,
+.layout.layout-dark,
+.project-layout,
+.project-layout.layout-dark {
+  background-color: #111111 !important;
+  color: #ffffff;
+}
+
+.layout.layout-light,
+.project-layout.layout-light {
+  background-color: #f5f5f5 !important;
+  color: #111111;
+}
+
+/* ───────────────────────── Accessibility ───────────────────────── */
+
+/* Text for screen readers only. Not Tailwind's sr-only: the margin/padding reset at the
+   top of this file is unlayered, so it would beat that class's layered rules. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Skip link: the first thing a keyboard user tabs to. Off-screen until focused, then it
+   drops into view at the top left, above the navbar and the loading overlay. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #ffffff;
+  background: #2563eb;
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 24px rgba(0, 0, 0, 0.4);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* The main landmark is a skip-link target and gets focus from script. No ring needed on it */
+#main-content:focus {
+  outline: none;
+}
+
+/* A visible keyboard focus ring everywhere. :where() keeps this at zero specificity, so
+   any component that styles its own focus state still wins. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+html.light :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="switch"]):focus-visible {
+  outline-color: #2563eb;
+}
+
+/* Loading spinner for buttons: an arrow-path icon while something is being sent */
+.spin {
+  animation: site-spin 1s linear infinite;
+}
+
+@keyframes site-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Respect the operating system's "reduce motion" setting: no looping or sliding animation.
+   Durations are near-zero rather than 0 so transitionend / animationend still fire. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

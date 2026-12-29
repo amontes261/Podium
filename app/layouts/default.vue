@@ -1,52 +1,27 @@
 <template>
   <div :class="isDark ? 'layout-dark' : 'layout-light'" class="layout">
     <LoadingOverlay />
-    <Navbar />
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
       <slot />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-const colorMode = useColorMode()
+import { useIsDark } from '~/composables/useIsDark'
 
-const isDark = computed(() => colorMode.value === 'dark')
+const isDark = useIsDark()
 </script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
+/* Background & text color: .layout in assets/css/main.css */
 .layout {
   min-height: 100vh;
+  /* On phones 100vh is the height with the browser toolbars hidden, which is taller than
+     the visible screen, so a page that exactly fills it still scrolls. svh is the
+     visible height with the toolbars showing. */
+  min-height: 100svh;
   transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-html,
-body {
-  background-color: #111111;
-  color: #ffffff;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-html.light,
-body.light {
-  background-color: #f5f5f5;
-  color: #111111;
-}
-
-.layout-dark {
-  background-color: #111111;
-  color: #ffffff;
-}
-
-.layout-light {
-  background-color: #f5f5f5;
-  color: #111111;
 }
 
 .main-content {

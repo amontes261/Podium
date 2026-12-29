@@ -1,0 +1,634 @@
+/* ── Shared comment styles ── */
+
+.comment-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.comment-author {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.comment-author.mine {
+  color: #22863a;
+}
+
+.deleted-author {
+  opacity: 0.4;
+}
+
+/* ── Verified Badge ── */
+.verified-badge {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-left: -0.45rem;
+}
+
+.comment-date {
+  font-size: 0.8rem;
+  opacity: 0.45;
+}
+
+.comment-permalink {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: inherit;
+  cursor: pointer;
+}
+
+.comment-header:hover .comment-permalink {
+  opacity: 0.3;
+}
+
+.comment-permalink:hover {
+  opacity: 0.7 !important;
+}
+
+.comment-permalink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.comment-permalink.copied {
+  color: #22c55e;
+  opacity: 0.8 !important;
+}
+
+/* Highlight animation for linked comments */
+@keyframes comment-highlight {
+  0% { background-color: rgba(59, 130, 246, 0.15); }
+  100% { background-color: transparent; }
+}
+
+.comment-highlighted {
+  animation: comment-highlight 2.5s ease-out;
+  border-radius: 0.5rem;
+}
+
+.comment-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+.ghost-body {
+  opacity: 0.3;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+
+.action-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  padding: 0;
+  color: inherit;
+}
+
+.action-link:hover {
+  opacity: 0.85;
+}
+
+.action-delete:hover {
+  color: #ef4444;
+  opacity: 0.85;
+}
+
+.action-report:hover {
+  color: #ef4444;
+  opacity: 0.85;
+}
+
+.action-report.reported,
+.action-report.reported:hover {
+  color: #ef4444;
+  opacity: 0.5;
+  cursor: default;
+}
+
+.action-sep {
+  opacity: 0.3;
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+/* ── Vote sidebar ── */
+
+.vote-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding-top: 1.5rem;
+  flex-shrink: 0;
+  width: 36px;
+}
+
+.vote-sidebar-sm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding-top: 1rem;
+  flex-shrink: 0;
+  width: 36px;
+}
+
+.vote-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 0.3rem;
+  color: inherit;
+  opacity: 0.35;
+  transition: opacity 0.2s, color 0.2s;
+}
+
+.vote-btn:hover {
+  opacity: 0.8;
+}
+
+.vote-btn.voted {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* Your own comment: the same triangle drawn as a dotted outline, disabled, to show it can't be
+   upvoted. CSS overrides the SVG's fill="currentColor" attribute, and the round caps turn the
+   tiny dashes into dots. */
+.vote-btn.vote-btn-own {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.vote-btn.vote-btn-own:hover {
+  opacity: 0.4;
+}
+
+/* Each side is its own path with pathLength="1", so this pattern is relative to the side:
+   a zero-length dash drawn as a round dot every 0.166 = 6 gaps, 7 dots, ending on the corner
+   where the next side's first dot sits. Every side gets the same number of evenly spaced dots,
+   which a single dashed path around the whole triangle can't do, because its sides differ in length. */
+.upvote-triangle-own path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0.166;
+}
+
+.upvote-triangle {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.vote-sidebar-sm .upvote-triangle {
+  width: 16px;
+  height: 16px;
+}
+
+.vote-count {
+  font-size: 0.85rem;
+  font-weight: 800;
+  opacity: 0.5;
+  line-height: 1;
+  user-select: none;
+}
+
+.vote-sidebar-sm .vote-count {
+  font-size: 0.8rem;
+}
+
+.vote-count.voted {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* ── Pills ── */
+
+.pending-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(234, 179, 8, 0.15);
+  color: #eab308;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+  line-height: 1.4;
+  position: relative;
+  cursor: default;
+}
+
+.pending-pill::after {
+  content: "This comment is pending approval. Only you can see this until it's approved.";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 100;
+}
+
+.pending-pill:hover::after {
+  opacity: 1;
+}
+
+.deleted-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  line-height: 1.4;
+  position: relative;
+  cursor: default;
+}
+
+.deleted-pill::after {
+  content: "This comment is deleted. It will disappear if you reload the page.";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 100;
+}
+
+.deleted-pill:hover::after {
+  opacity: 1;
+}
+
+:root {
+  --tooltip-bg: #333;
+  --tooltip-color: #ddd;
+}
+
+html.light {
+  --tooltip-bg: #222;
+  --tooltip-color: #eee;
+}
+
+.pending-pill::after,
+.deleted-pill::after {
+  background: var(--tooltip-bg);
+  color: var(--tooltip-color);
+}
+
+/* ── Edit notice ── */
+
+.edit-notice {
+  font-size: 0.8rem;
+  opacity: 0.45;
+  margin: 0.4rem 0 0 0;
+}
+
+.reply-input-wrapper {
+  padding: 0.75rem 0;
+}
+
+/* ── Reply branches ── */
+
+/*
+ * Thread line. For a comment that has replies, one line runs down from just under its
+ * upvote button, centered on it. It goes alongside the replies and curves into the middle
+ * of the lowest reply. It is drawn in pieces so it needs no measuring:
+ *   - the parent's vote sidebar draws the first piece with the ::after below
+ *   - the "collapse replies" row and every reply except the last carry it down
+ *   - the last reply's own box draws the final vertical stretch and the curve.
+ * --thread-x is the line's offset from the parent's left edge. That is the middle of the
+ * 36px vote sidebar, less half the line width. Replies are indented by --reply-indent.
+ */
+.reply-group {
+  --thread-x: 17px;
+  --thread-line: rgba(128, 128, 128, 0.3);
+  --reply-indent: 62px;
+}
+
+.reply-group.nested {
+  --reply-indent: 44px;
+}
+
+.reply-branch {
+  position: relative;
+  padding-left: var(--reply-indent);
+}
+
+.reply-item {
+  position: relative;
+}
+
+/* Parent: first piece, from under the vote count to the bottom of the comment */
+.has-thread-line > .comment-item > .vote-sidebar::after {
+  content: '';
+  flex: 1 1 auto;
+  width: 2px;
+  min-height: 0.5rem;
+  margin: 0.35rem 0 -0.75rem;
+  background-color: rgba(128, 128, 128, 0.3);
+}
+
+/* The reply box that opens under a nested comment sits between it and its replies */
+.reply-branch.has-thread-line > .reply-input-wrapper {
+  position: relative;
+}
+
+.reply-branch.has-thread-line > .reply-input-wrapper::before,
+.reply-branch:not(.last-branch)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--thread-x, 17px);
+  width: 2px;
+  background-color: var(--thread-line, rgba(128, 128, 128, 0.3));
+}
+
+/* Last reply: down to the middle of its own box, then curve into it */
+.reply-branch.last-branch > .reply-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 50%;
+  left: calc(var(--thread-x) - var(--reply-indent));
+  width: calc(var(--reply-indent) - var(--thread-x) - 10px);
+  border-left: 2px solid var(--thread-line);
+  border-bottom: 2px solid var(--thread-line);
+  border-bottom-left-radius: 16px;
+  pointer-events: none;
+}
+
+/*
+ * "Collapse replies" / "Show n replies": a pill on the line itself, at the top of the
+ * replies, centered on the vertical part of the line. It uses the line's own color and
+ * transparency. The line above it, from the upvote, ends at its top edge. The line
+ * below it, made of the replies' own pieces, starts at its bottom edge.
+ */
+.replies-toggle-row {
+  position: relative;
+  height: 1.5rem;
+}
+
+.replies-toggle {
+  position: absolute;
+  top: 0;
+  /* the line's center is --thread-x plus half its 2px width */
+  left: calc(var(--thread-x) + 1px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding: 0 0.7rem 0 0.55rem;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--thread-line);
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.replies-toggle:hover {
+  background-color: rgba(128, 128, 128, 0.45);
+}
+
+.replies-toggle > span {
+  opacity: 0.85;
+}
+
+.replies-toggle-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  opacity: 0.85;
+}
+
+/* On narrow screens there isn't room to the left of the thread to center the pill */
+/* Phones: the name gets its own line, with the verified badge beside it. The Pending /
+   Deleted pill and then the date go on the line below. The ::before is a full-width,
+   zero-height flex item ordered right after the name, which forces that line break. */
+@media (max-width: 768px) {
+  .comment-header {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    column-gap: 0.5rem;
+  }
+
+  .comment-header::before {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  /* No pill: no forced break, so the date sits right after the name. It only drops to
+     the next line on its own if the name is too long to share the line. */
+  .comment-header:not(:has(.pending-pill, .deleted-pill))::before {
+    display: none;
+  }
+
+  .comment-header .pending-pill,
+  .comment-header .deleted-pill { order: 2; }
+  .comment-header .comment-date { order: 3; }
+  .comment-header .comment-permalink { order: 4; }
+}
+
+@media (max-width: 768px) {
+  .replies-toggle {
+    left: 0;
+    transform: none;
+  }
+}
+
+/*
+ * Collapsing animation: the replies' height eases between its natural height and 0 by
+ * moving the grid rows between 1fr and 0fr, so no height has to be measured. Hidden
+ * replies also get visibility: hidden once the animation ends, so they can't be tabbed to.
+ */
+.replies-collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.15s ease,
+    visibility 0s;
+}
+
+.replies-collapsible.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.15s ease,
+    visibility 0s linear 0.2s;
+}
+
+.replies-collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Markdown rendered content ── */
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3 {
+  margin: 1rem 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.markdown-rendered h1 { font-size: 1.4rem; }
+.markdown-rendered h2 { font-size: 1.2rem; }
+.markdown-rendered h3 { font-size: 1.05rem; }
+
+.markdown-rendered p {
+  margin: 0.5rem 0;
+  line-height: 1.7;
+}
+
+.markdown-rendered ul,
+.markdown-rendered ol {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.markdown-rendered ul { list-style-type: disc; }
+.markdown-rendered ol { list-style-type: decimal; }
+
+.markdown-rendered li {
+  line-height: 1.7;
+  margin: 0.25rem 0;
+}
+
+.markdown-rendered a {
+  color: cornflowerblue;
+  text-decoration: none;
+}
+
+.markdown-rendered a:hover { opacity: 0.8; }
+
+.markdown-rendered blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+  margin: 0.75rem 0;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.markdown-rendered code {
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.3rem;
+  font-size: 0.875em;
+  font-family: 'Monaco', 'Courier New', monospace;
+  border: 1px solid;
+}
+
+.markdown-rendered pre {
+  border-radius: 0.6rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border: 1px solid;
+}
+
+.markdown-rendered pre code {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+.markdown-rendered strong { font-weight: 600; }
+
+.markdown-rendered img {
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.markdown-rendered table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+}
+
+.markdown-rendered th,
+.markdown-rendered td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border: 1px solid;
+}
+
+/* ── Turnstile widget ── */
+.turnstile-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Upvote Turnstile: pinned to the bottom of the screen. It stays empty and invisible
+   unless Cloudflare needs the visitor to click a challenge. */
+.upvote-turnstile {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 1000;
+}

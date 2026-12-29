@@ -1,36 +1,21 @@
 <template>
   <div :class="isDark ? 'layout-dark' : 'layout-light'" class="layout">
-    <main>
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-const colorMode = useColorMode()
+import { useIsDark } from '~/composables/useIsDark'
 
-const isDark = computed(() => colorMode.value === 'dark')
+const isDark = useIsDark()
 </script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
+/* Background & text color: .layout in assets/css/main.css */
 .layout {
   min-height: 100vh;
   transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.layout-dark {
-  background-color: #2d2d2d;
-  color: #ffffff;
-}
-
-.layout-light {
-  background-color: #f5f5f5;
-  color: #111111;
 }
 </style>

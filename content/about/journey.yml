@@ -1,0 +1,187 @@
+# "My Journey" timeline on the About page, newest first.
+# category: employment | school | all. It picks which filter tabs show the entry.
+# Each detail is either a `subtitle` line or a `bullets` list, and its own
+# `category` decides which tab shows it. Bullets may contain inline HTML, like <i>
+entries:
+  - date: Aug. 2024 - Present
+    title: Amazon Web Services
+    image: /experience_logos/AWS.webp
+    category: employment
+    details:
+      - subtitle: Software Development Engineer II
+        category: employment
+      - category: employment
+        bullets:
+          - Authored the low-level design for an asynchronous hardware reservation service, coordinated its integration contract with partner teams, built it with ECS, Lambda, SQS, EventBridge & DynamoDB, and rolled it out worldwide with alarms & canaries
+          - Orchestrated cross-team collaboration for integrating multiple services into differing away-team domains, including authoring commits directly into away-team codebases
+          - Optimized cloud infrastructure in a major production account, reducing costs by ~85%
+      - subtitle: Software Development Engineer
+        category: employment
+      - category: employment
+        bullets:
+          - Scoped & executed end-to-end infrastructure migrations including AuthN modernizations, database relocations, load balancer re-architecture, and SDK upgrades, all with zero downtime via deployment scheduling & strategic rollout phases
+          - Re-engineered a critical data-retrieval algorithm that was causing production timeouts & stuck workflows, delivering a complete overhaul that passed comprehensive validations with zero regression
+          - Redesigned multiple operational dashboards & introduced my team to clearer metric pattern analysis, as well as fine-tuned thresholds across dozens of regional deployments to narrow down false-positive alarm noise
+          - Extended services to multiple geographic clusters worldwide, including strategic deployments to restricted/high-security environments, and added mechanisms to catch runtime failures overlooked by traditional build-time checks
+          - Helped reduce friction by designing & implementing major UX improvements, including building features that were widely-adopted by teams & customers
+          - Joined an on-call rotation that involved investigating & resolving production incidents across multiple regions, including authoring RCAs for major service events
+  - date: Aug. 2023 - May 2024
+    title: Rensselaer Polytechnic Institute
+    image: /experience_logos/RPI.webp
+    category: all
+    details:
+      - subtitle: M.S. Computer Science, Class of '24
+        category: school
+      - category: school
+        bullets:
+          - 3.8 GPA <i>(Magna Cum Laude)</i>
+          - Dean's Honor List
+      - subtitle: Senior Help Desk Consultant
+        category: employment
+      - category: employment
+        bullets:
+          - Led and mentored junior consultants, reviewing their ticket work and guiding them through complex troubleshooting scenarios
+          - Owned escalated support cases involving faculty research workstations, classroom A/V systems, and multi-department coordination
+          - Managed user accounts, group policies, and device configurations through Microsoft Active Directory and related admin tools
+          - Authored and maintained internal knowledge base articles, improving first-contact resolution rates for recurring issues
+          - Trained incoming consultants on ticketing workflows, diagnostic procedures, and customer service expectations
+      - subtitle: Resident Assistant
+        category: employment
+      - category: employment
+        bullets:
+          - Mentored and supported newer RAs, sharing strategies for conflict resolution, programming, and community engagement
+          - Designed and executed large-scale residential programs addressing student wellness, career readiness, and social belonging
+          - Served as a key voice in staff meetings, contributing to policy discussions and advocating for resident needs at the departmental level
+          - Managed crisis situations independently, coordinating with campus safety, counseling services, and residence life leadership
+          - Oversaw end-of-year operations including room inspections, checkout procedures, and transition logistics for incoming residents
+      - subtitle: Alpha Chapter of Theta Xi Vice President
+        category: school
+      - category: school
+        bullets:
+          - Managed risk and conducted regular inspections to uphold the safety, compliance, and integrity of the organization
+          - Chaired weekly Chapter meetings, set agendas, and recorded meeting minutes for organizational records
+          - Served as the primary liaison between the executive board and general membership, ensuring clear communication on policies and decisions
+          - Mediated internal disputes and enforced organizational bylaws and standards of conduct
+          - Coordinated with university administration and the national organization on compliance, reporting, and event approvals
+          - Stepped in for the President when unavailable, representing the organization at inter-Greek council meetings and campus events
+
+  - date: June 2023 - Aug. 2023
+    title: Amazon Web Services
+    image: /experience_logos/AWS.webp
+    category: employment
+    details:
+      - subtitle: Software Development Engineer Intern
+        category: employment
+      - category: employment
+        bullets:
+          - Architected a granular end-to-end integration testing framework for a React application using Cypress and TypeScript, delivering a full boilerplate implementation adopted by the team
+          - Automated pre-production test execution and log aggregation using AWS Fargate, CodePipeline, and S3
+          - Designed GraphQL queries and mutations to optimize HTTP payloads for AWS Lambda deployments
+          - Presented an operational proof-of-concept of the testing suite in an organization-wide demo
+          - Participated in daily standups, weekly design reviews, and bi-weekly sprint planning as part of an agile Scrum team
+
+  - date: Aug. 2022 - May 2023
+    dateByCategory:
+      school: Aug. 2019 - May 2023
+    title: Rensselaer Polytechnic Institute
+    image: /experience_logos/RPI.webp
+    category: all
+    details:
+      - subtitle: B.S. Computer Science, Class of '23
+        category: school
+      - category: school
+        bullets:
+          - Minor in Cognitive Science of Artificial Intelligence
+          - 3.6 GPA <i>(Cum Laude)</i>
+          - Dean's Honor List (x4)
+          - 4 Undergraduate Research Projects
+          - 1 Independent Research Project
+      - subtitle: Help Desk Consultant
+        category: employment
+      - category: employment
+        bullets:
+          - Managed user accounts, group memberships, printers, and workstations through Microsoft Active Directory
+          - Coordinated device repairs and parts sourcing with Rensselaer's computer repair shop via Zendesk
+          - Handled escalated tickets involving multi-system issues, imaging workstations, and domain join troubleshooting
+          - Assisted in onboarding new consultants by shadowing shifts and walking through common diagnostic workflows
+      - subtitle: Resident Assistant
+        category: employment
+      - category: employment
+        bullets:
+          - Planned and led community-building programs for a residential hall of hundreds of students, including events tailored for international and transfer students
+          - Counseled residents on academic challenges, personal concerns, and campus resources, serving as a trusted advisor
+          - Developed and facilitated educational programming on topics including diversity, wellness, personal development, and substance awareness
+          - Managed a floor budget and coordinated logistics for events, maintenance requests, and room assignments
+          - Collaborated with fellow RAs and professional staff to address building-wide concerns and improve residential life
+      - subtitle: Alpha Chapter of Theta Xi Treasurer
+        category: school
+      - category: school
+        bullets:
+          - Managed an annual operating budget exceeding $250,000 across two semesters, tracking all income, dues, and expenditures
+          - Renegotiated vendor and service contracts, reducing recurring costs by over $18,000 per year
+          - Prepared and filed Federal Form 990 tax returns for the organization's non-profit status
+          - Overhauled internal budgeting spreadsheets and financial documentation for improved transparency and readability
+          - Collected and reconciled member dues, following up on outstanding balances and maintaining accurate records
+          - Presented detailed financial reports at weekly Chapter meetings to keep membership informed on spending and reserves
+
+  - date: Jan. 2022 - Aug. 2022
+    title: Huntington Ingalls Industries
+    image: /experience_logos/HII.webp
+    category: employment
+    details:
+      - subtitle: Software Engineer Co-Op
+        category: employment
+      - category: employment
+        bullets:
+          - Developed an autonomous driving algorithm for off-road vehicles using color, proximity, and Time of Flight LIDAR sensors integrated with embedded microcontrollers
+          - Built and documented a full-stack shipping and tracking application using Microsoft Power Apps, Power Automate, and SharePoint for the Product Management team
+          - Deployed and configured a lab-asset tracking service to monitor calibration and expiration dates, increasing overall office productivity by 35%
+          - Stood up an NGINX web server for remote visualization and control of Radio Frequency Chamber equipment
+          - Wrote C++ and Python scripts to automate Vertical Launch System test sequences and parse UCEU diagnostic logs
+
+  - date: May 2021 - Dec. 2021
+    title: Rensselaer Polytechnic Institute
+    image: /experience_logos/RPI.webp
+    category: employment
+    details:
+      - subtitle: Help Desk Consultant
+        category: employment
+      - category: employment
+        bullets:
+          - Provided walk-in and phone-based hardware and software support for students, faculty, and staff
+          - Diagnosed and resolved common issues including network connectivity, account lockouts, printer errors, and OS troubleshooting
+          - Logged and tracked Zendesk support tickets, ensuring prompt follow-up and resolution
+      - subtitle: Resident Assistant
+        category: employment
+      - category: employment
+        bullets:
+          - Served as a primary point of contact for University residents, building rapport and fostering a welcoming community
+          - Conducted nightly rounds and safety checks to ensure building security and policy compliance
+          - Addressed student concerns and emergencies, escalating to professional staff when necessary
+          - Helped orchestrate administrative duties including incident reports and room transfers
+
+  - date: Sept. 2015 - June 2019
+    title: Poly Prep Country Day School
+    image: /experience_logos/POLY.webp
+    category: school
+    details:
+      - subtitle: High School Diploma, Class of '19
+        category: school
+      - category: school
+        bullets:
+          - 3.8 GPA (4.4 Weighted)
+          - Dean's List
+          - AP Scholar Award
+      - subtitle: Athletics
+        category: school
+      - category: school
+        bullets:
+          - Varsity Baseball
+          - Varsity Swimming
+      - subtitle: Performing Arts
+        category: school
+      - category: school
+        bullets:
+          - Concert Choir
+          - Blue Notes
+          - A Capella

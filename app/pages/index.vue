@@ -2,44 +2,52 @@
   <div>
     <Head>
       <Title>Home | AM</Title>
+      <Meta name="description" content="The AM Portfolio." />
     </Head>
+
+    <DotField />
     
-    <div class="hero-section">
-      <div class="hero-content">
+    <div class="hero-section" :class="{ 'is-revealed': revealed }">
+      <div class="hero-content hero-reveal" style="--reveal-delay: 0.15s">
         <h1 class="hero-title">
-          Hi, I'm <span class="highlight">Alex Montes</span>
+          Hi! <span class="highlight text-gradient">I'm Alex</span>.
         </h1>
+
+        <!-- The typing animation is hidden from screen readers, which would read it letter by
+             letter. They get the full set of phrases once instead. -->
         <p class="hero-description">
-          {{ typedText }}<span class="cursor" :class="{ 'blinking': isWaiting }">|</span>
+          <span aria-hidden="true">{{ typedHead }}<span class="cursor-tail">{{ typedTail }}<span class="cursor" :class="{ 'blinking': isWaiting }">|</span></span></span>
+          <span class="visually-hidden">{{ phrases.join(' ') }}</span>
         </p>
         
         <div class="hero-buttons">
           <NuxtLink 
             to="/about" 
             class="btn btn-primary"
-            @mousemove="handleMouseMove"
-            @mouseleave="handleMouseLeave"
+            data-dot-attractor
+            @mousemove="photoTilt.onMove"
+            @mouseleave="photoTilt.onLeave"
           >
             About Me
           </NuxtLink>
           <NuxtLink 
             to="/projects" 
             class="btn btn-secondary"
-            @mousemove="handleMouseMove"
-            @mouseleave="handleMouseLeave"
+            data-dot-attractor
+            @mousemove="photoTilt.onMove"
+            @mouseleave="photoTilt.onLeave"
           >
             My Projects
           </NuxtLink>
         </div>
       </div>
       
-      <div class="hero-visual">
-        <div class="profile-wrapper">
+      <div class="hero-visual hero-reveal">
+        <div ref="profileWrapper" class="profile-wrapper">
           <div class="profile-aura"></div>
-          <div class="profile-aura-dark"></div>
           <div class="profile-circle">
             <NuxtImg 
-              src="/ra_shoot_tsp copy.png" 
+              src="/pictures_of_me/home_photo.webp" 
               alt="Alex Montes" 
               class="profile-image"
             />
@@ -52,32 +60,13 @@
 </template>
 
 <script setup lang="ts">
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
+import { createMouseTilt } from '~/utils/tilt'
 
-const handleMouseMove = (e: MouseEvent) => {
-  const target = e.currentTarget as HTMLElement
-  const rect = target.getBoundingClientRect()
-  const x = e.clientX - rect.left
-  const y = e.clientY - rect.top
-  
-  const centerX = rect.width / 2
-  const centerY = rect.height / 2
-  
-  const rotateX = ((y - centerY) / centerY) * -15
-  const rotateY = ((x - centerX) / centerX) * 15
-  
-  target.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`
-}
-
-const handleMouseLeave = (e: MouseEvent) => {
-  const target = e.currentTarget as HTMLElement
-  target.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)'
-}
+const photoTilt = createMouseTilt({ maxDeg: 15, hover: 'translateY(-2px)', rest: 'translateY(0px)' })
 
 const calculateAge = () => {
   // Calculate age so I don't need to constantly update it in the future
-  const birthDate = new Date(2001, 4)
+  const birthDate = new Date(2001, 5)
   const today = new Date()
   let age = today.getFullYear() - birthDate.getFullYear()
   const monthDiff = today.getMonth() - birthDate.getMonth()
@@ -95,18 +84,26 @@ const age = calculateAge()
 const phrases = [
   `I'm a ${age} year-old Software Engineer from Seattle.`,
   "I was born & raised in New York City.",
-  "I've always loved programming, automation & modern design.",
-  "Learn more about me or my personal projects using these buttons!"
+  "I designed and built this portfolio from scratch.",
+  "Take a look around - there's plenty to explore."
 ]
 
 const typedText = ref(phrases[0])
+
+// The typed text split before its last word, so the template can keep that word & the
+// cursor on the same line
+const typedSplit = computed(() => {
+  const text = typedText.value ?? ''
+  const i = text.lastIndexOf(' ')
+  return { head: text.slice(0, i + 1), tail: text.slice(i + 1) }
+})
+const typedHead = computed(() => typedSplit.value.head)
+const typedTail = computed(() => typedSplit.value.tail)
 const currentPhraseIndex = ref(0)
-const isTyping = ref(false)
 const isWaiting = ref(true)
 
-const typeWriter = async () => {
-  // Wait with blinking cursor on first phrase
-  await new Promise(resolve => setTimeout(resolve, 2500))
+const runTypewriter = async () => {
+  await new Promise(resolve => setTimeout(resolve, 3000)) // Wait with blinking cursor on first phrase
   
   while (true) {
     const currentPhrase = phrases[currentPhraseIndex.value]
@@ -121,19 +118,16 @@ const typeWriter = async () => {
       await new Promise(resolve => setTimeout(resolve, 15))
     }
     
-    // Move to next phrase
-    currentPhraseIndex.value = (currentPhraseIndex.value + 1) % phrases.length
+    currentPhraseIndex.value = (currentPhraseIndex.value + 1) % phrases.length // Move to next phrase
 
     const nextPhrase = phrases[currentPhraseIndex.value]
     if (nextPhrase === undefined) {
       return;
     }
     
-    // Small pause before next phrase
-    await new Promise(resolve => setTimeout(resolve, 500))
+    await new Promise(resolve => setTimeout(resolve, 250)) // Small pause before next phrase
     
     // Type out the phrase
-    isTyping.value = true
     for (let i = 0; i <= nextPhrase.length; i++) {
       typedText.value = nextPhrase.substring(0, i)
       await new Promise(resolve => setTimeout(resolve, 40))
@@ -141,17 +135,62 @@ const typeWriter = async () => {
     
     // Wait with blinking cursor
     isWaiting.value = true
-    await new Promise(resolve => setTimeout(resolve, 2500))
+    await new Promise(resolve => setTimeout(resolve, 1250))
   }
 }
 
+// ---- Fade-in -------------------------------------------------------------
+// The photo and the text beside it stay hidden until the loading overlay has
+// finished fading out AND the photo has loaded and decoded. LoadingOverlay sets
+// `page-ready` once it's gone. Waiting for both makes the photo fade in whole
+// instead of popping in half way through.
+const pageReady = useState('page-ready', () => false)
+const profileWrapper = ref<HTMLElement | null>(null)
+const imageReady = ref(false)
+const revealed = computed(() => pageReady.value && imageReady.value)
+
+const IMAGE_WAIT_MS = 3000 // The longest the page waits for the photo before fading in without it
+
+async function waitForProfileImage() {
+  const img = profileWrapper.value?.querySelector('img')
+
+  // The server-rendered <img> may have finished loading before this code ran,
+  // in which case its load event has already gone by
+  if (img && !(img.complete && img.naturalWidth)) {
+    await new Promise<void>((resolve) => {
+      img.addEventListener('load', () => resolve(), { once: true })
+      img.addEventListener('error', () => resolve(), { once: true })
+      setTimeout(resolve, IMAGE_WAIT_MS)
+    })
+  }
+  if (img && img.complete && img.naturalWidth) await img.decode().catch(() => {})
+  imageReady.value = true
+}
+
+// Without JavaScript nothing would ever reveal the hero, so show it as is. The
+// loading overlay still covers the page then, with a "requires JavaScript" notice.
+useHead({
+  noscript: [{ innerHTML: '<style>.hero-reveal{opacity:1!important;transform:none!important}</style>' }]
+})
+
 onMounted(() => {
-  typeWriter()
+  waitForProfileImage()
+
+  // With "reduce motion" on, the text stays on its first phrase instead of typing and
+  // deleting forever. Moving text that never stops is hard to read for some people.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    isWaiting.value = false
+    return
+  }
+
+  runTypewriter()
 })
 </script>
 
 <style scoped>
 .hero-section {
+  position: relative;
+  z-index: 1; /* sit above the DotField canvas */
   min-height: calc(100vh - 80px);
   display: flex;
   align-items: center;
@@ -167,6 +206,27 @@ onMounted(() => {
   max-width: 600px;
 }
 
+/* Fade-in: the photo and the text rise a little as they appear, the text a beat later
+   by --reveal-delay. It starts once `.is-revealed` is set. See "Fade-in" in the script. */
+.hero-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-revealed .hero-reveal {
+  opacity: 1;
+  transform: none;
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}
+
 .hero-title {
   font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 700;
@@ -176,11 +236,8 @@ onMounted(() => {
 }
 
 .highlight {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
   white-space: nowrap;
+  font-weight: 700;
 }
 
 .hero-description {
@@ -189,6 +246,10 @@ onMounted(() => {
   opacity: 0.7;
   line-height: 1.6;
   min-height: 3em;
+}
+
+.cursor-tail {
+  white-space: nowrap;
 }
 
 .cursor {
@@ -227,13 +288,12 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: var(--accent-gradient);
   color: white;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
 }
 
 .btn-secondary {
@@ -266,37 +326,22 @@ onMounted(() => {
   width: 400px;
   height: 400px;
   border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    #3b82f6,
-    #60a5fa,
-    #3b82f6,
-    transparent,
-    transparent,
-    #60a5fa,
-    #3b82f6
-  );
-  opacity: 0.3;
+  /* A plain blue disc, a little bigger than the photo circle and blurred: only the
+     part sticking out around the circle shows, as an even glow. It doesn't turn. */
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  opacity: 0.2;
   filter: blur(30px);
-  animation: rotateAura 8s linear infinite, pulseAura 4s ease-in-out infinite;
+  animation: pulseAura 4s ease-in-out infinite;
   z-index: 0;
-}
-
-@keyframes rotateAura {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg) scale(1);
-  }
 }
 
 @keyframes pulseAura {
   0%, 100% {
-    opacity: 0.3;
+    opacity: 0.2;
   }
   50% {
-    opacity: 0.5;
+    opacity: 0.4;
   }
 }
 
@@ -314,16 +359,6 @@ onMounted(() => {
   background-color: inherit;
 }
 
-:global(.layout-dark) .profile-circle {
-  border-color: rgba(255, 255, 255, 0.2);
-  background-color: #2d2d2d;
-}
-
-:global(.layout-light) .profile-circle {
-  border-color: rgba(0, 0, 0, 0.2);
-  background-color: #f5f5f5;
-}
-
 .profile-image {
   width: 100%;
   height: 100%;
@@ -332,75 +367,51 @@ onMounted(() => {
   z-index: 2;
 }
 
-@keyframes morph2 {
-  0%, 100% {
-    border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%;
-  }
-  25% {
-    border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%;
-  }
-  50% {
-    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-  }
-  75% {
-    border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%;
-  }
-}
-
-@keyframes morph {
-  0%, 100% {
-    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-  }
-  25% {
-    border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%;
-  }
-  50% {
-    border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%;
-  }
-  75% {
-    border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%;
-  }
-}
-
-.hero-photo {
-  width: 300px;
-  height: auto;
-  position: relative;
-  z-index: 2;
-  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
-  transition: transform 0.3s ease;
-  align-self: flex-end;
-}
-
+/* Phones: everything should fit on one screen without scrolling. The section fills the
+   visible height with the browser toolbars showing. It uses svh for that, since vh
+   assumes the toolbars are hidden. The gaps are tighter, and the photo shrinks with
+   the screen's height. On a very short or odd-sized screen the minimum sizes win and
+   the page scrolls as a fallback. */
 @media (max-width: 768px) {
   .hero-section {
+    --photo: clamp(170px, min(64vw, 34svh), 280px);
+    min-height: calc(100svh - 80px);
     flex-direction: column-reverse;
+    justify-content: center;
     text-align: center;
-    padding-top: 2rem;
+    padding: 1rem 1.5rem 1.5rem;
+    gap: 1.75rem;
   }
-  
+
   .hero-content {
     max-width: 100%;
   }
-  
+
+  .hero-title {
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-description {
+    margin-bottom: 1.25rem;
+  }
+
   .hero-buttons {
     justify-content: center;
   }
-  
+
   .profile-wrapper {
-    width: 280px;
-    height: 280px;
-    margin-bottom: 2rem;
+    width: var(--photo);
+    height: var(--photo);
   }
-  
+
   .profile-circle {
-    width: 280px;
-    height: 280px;
+    width: var(--photo);
+    height: var(--photo);
   }
-  
+
   .profile-aura {
-    width: 320px;
-    height: 320px;
+    width: calc(var(--photo) + 40px);
+    height: calc(var(--photo) + 40px);
   }
 }
 </style>

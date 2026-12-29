@@ -6,8 +6,15 @@
 .cache
 dist
 
+# Generated at dev/build start from public/resume.pdf by modules/resume-content.ts
+content/resume.md
+
+# Local backups of pages from the Markdown migration
+.migration-backup
+
 # Node dependencies
 node_modules
+package-lock.json
 
 # Logs
 logs
@@ -15,10 +22,19 @@ logs
 
 # Misc
 .DS_Store
+Thumbs.db
 .fleet
 .idea
+.vscode
+*.swp
+*.swo
+*~
 
-# Local env files
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Cloudflare Wrangler: local secrets in .dev.vars and its local state/cache
+.dev.vars*
+.wrangler

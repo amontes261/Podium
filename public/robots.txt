@@ -1,2 +1,167 @@
+# ══════════════════════════════════
+# robots.txt for alexmontes.net
+# ══════════════════════════════════
+
+# Block all AI training crawlers
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: ChatGPT-User
+Disallow: /
+
+User-Agent: CCBot
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: Claude-Web
+Disallow: /
+
+User-Agent: Bytespider
+Disallow: /
+
+User-Agent: cohere-ai
+Disallow: /
+
+User-Agent: Diffbot
+Disallow: /
+
+User-Agent: FacebookBot
+Disallow: /
+
+User-Agent: Google-Extended
+Disallow: /
+
+User-Agent: omgili
+Disallow: /
+
+User-Agent: PerplexityBot
+Disallow: /
+
+User-Agent: YouBot
+Disallow: /
+
+User-Agent: Applebot-Extended
+Disallow: /
+
+User-Agent: Meta-ExternalAgent
+Disallow: /
+
+User-Agent: meta-externalagent
+Disallow: /
+
+User-Agent: AI2Bot
+Disallow: /
+
+User-Agent: Amazonbot
+Disallow: /
+
+User-Agent: iaskspider
+Disallow: /
+
+User-Agent: Kangaroo Bot
+Disallow: /
+
+User-Agent: Timpibot
+Disallow: /
+
+User-Agent: VelenPublicWebCrawler
+Disallow: /
+
+User-Agent: Webzio-Extended
+Disallow: /
+
+User-Agent: img2dataset
+Disallow: /
+
+# Block common scrapers and bad bots
+User-Agent: AhrefsBot
+Disallow: /
+
+User-Agent: SemrushBot
+Disallow: /
+
+User-Agent: MJ12bot
+Disallow: /
+
+User-Agent: DotBot
+Disallow: /
+
+User-Agent: BLEXBot
+Disallow: /
+
+User-Agent: DataForSeoBot
+Disallow: /
+
+User-Agent: PetalBot
+Disallow: /
+
+User-Agent: MegaIndex.ru
+Disallow: /
+
+User-Agent: BomboraBot
+Disallow: /
+
+User-Agent: Seekport
+Disallow: /
+
+User-Agent: ZoominfoBot
+Disallow: /
+
+User-Agent: Buck
+Disallow: /
+
+User-Agent: serpstatbot
+Disallow: /
+
+# Block archive/cache bots
+User-Agent: ia_archiver
+Disallow: /
+
+User-Agent: archive.org_bot
+Disallow: /
+
+# Legitimate search engines: allow public pages only
+User-Agent: Googlebot
+Allow: /
+Allow: /projects/
+Allow: /about
+Allow: /contact
+Disallow: /api/
+Disallow: /coming-soon
+
+User-Agent: Bingbot
+Allow: /
+Allow: /projects/
+Allow: /about
+Allow: /contact
+Disallow: /api/
+Disallow: /coming-soon
+
+User-Agent: DuckDuckBot
+Allow: /
+Allow: /projects/
+Allow: /about
+Allow: /contact
+Disallow: /api/
+Disallow: /coming-soon
+
+# Link-preview bots only read a page's preview tags & image when a link is
+# shared. Without this group the default rule below blocks Discord & X previews.
+# Applebot gets the same access. It powers Siri, Spotlight & Safari suggestions.
+User-Agent: Discordbot
+User-Agent: Twitterbot
+User-Agent: facebookexternalhit
+User-Agent: Slackbot-LinkExpanding
+User-Agent: LinkedInBot
+User-Agent: TelegramBot
+User-Agent: WhatsApp
+User-Agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /moderate/
+
+# Default: block everything else
 User-Agent: *
-Disallow:
+Disallow: /

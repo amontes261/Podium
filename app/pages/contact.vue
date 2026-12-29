@@ -2,22 +2,24 @@
   <div>
     <Head>
       <Title>Contact | AM</Title>
+      <Meta name="description" content="Get in touch." />
     </Head>
     
     <Transition name="notification">
       <div 
-        v-if="notification.show" 
+        v-if="notice.show" 
         class="notification"
-        :class="notification.type"
+        :class="notice.type"
+        :role="notice.type === 'error' ? 'alert' : 'status'"
       >
         <div class="notification-content">
           <Icon 
-            :name="notification.type === 'success' ? 'heroicons:check-circle' : 'heroicons:x-circle'" 
+            :name="notice.type === 'success' ? 'heroicons:check-circle' : 'heroicons:x-circle'" 
             class="notification-icon" 
           />
-          <span class="notification-message">{{ notification.message }}</span>
+          <span class="notification-message">{{ notice.message }}</span>
         </div>
-        <button @click="dismissNotification" class="notification-close">
+        <button type="button" @click="hideNotice" class="notification-close" aria-label="Dismiss notification">
           <Icon name="heroicons:x-mark" />
         </button>
       </div>
@@ -28,30 +30,37 @@
         <div class="contact-info">
           <h1 class="contact-title">Get in Touch</h1>
           <p class="contact-description">
-            I'd love to hear from you! Whether you have a question, want to collaborate, 
-            or just want to say hello, feel free to reach out.
+            Drop a message or reach out directly:
           </p>
-          
-          <div class="feedback-section">
-            <p class="feedback-text">
-              Something look off? Let me know <a href="https://github.com/amontes261/Podium/issues" target="_blank" class="feedback-link">here</a>.
-            </p>
+
+          <div class="social-rows">
+            <a href="https://www.linkedin.com/in/amontes261" target="_blank" rel="noopener noreferrer" class="social-row">
+              <Icon name="mdi:linkedin" class="social-row-icon" />
+              <span class="social-row-label">LinkedIn</span>
+              <span class="social-row-handle">/amontes261</span>
+              <span class="visually-hidden">(opens in a new tab)</span>
+              <Icon name="heroicons:arrow-top-right-on-square" class="social-row-arrow" />
+            </a>
+            <a href="mailto:contact@alexmontes.net" class="social-row">
+              <Icon name="mdi:email" class="social-row-icon" />
+              <span class="social-row-label">Email</span>
+              <span class="social-row-handle social-row-handle-email">contact@alexmontes.net</span>
+              <Icon name="heroicons:arrow-top-right-on-square" class="social-row-arrow" />
+            </a>
+            <a href="https://github.com/amontes261" target="_blank" rel="noopener noreferrer" class="social-row">
+              <Icon name="mdi:github" class="social-row-icon" />
+              <span class="social-row-label">GitHub</span>
+              <span class="social-row-handle">/amontes261</span>
+              <span class="visually-hidden">(opens in a new tab)</span>
+              <Icon name="heroicons:arrow-top-right-on-square" class="social-row-arrow" />
+            </a>
           </div>
-          
-          <div class="social-links">
-            <a href="https://www.linkedin.com/in/amontes261" target="_blank" class="social-link">
-              <Icon name="mdi:linkedin" class="social-icon" />
-            </a>
-            <a href="https://github.com/amontes261" target="_blank" class="social-link">
-              <Icon name="mdi:github" class="social-icon" />
-            </a>
-            <a href="mailto:contact@alexmontes.net" class="social-link">
-              <Icon name="mdi:email" class="social-icon" />
-            </a>
-            <a href="https://discord.com/users/403355889253220352" target="_blank" class="social-link">
-              <Icon name="mdi:discord" class="social-icon" />
-            </a>
+
+          <div class="contact-hint">
+            <Icon name="heroicons:map-pin" class="hint-icon" />
+            <span>Based in Seattle, WA • It's {{ localTime }} here.</span>
           </div>
+
         </div>
         
         <div class="contact-form-wrapper">
@@ -61,10 +70,11 @@
                 <label for="firstName" class="form-label">First Name</label>
                 <input 
                   type="text" 
-                  id="firstName" 
+                  id="firstName" autocomplete="given-name" 
                   v-model="formData.firstName"
                   class="form-input"
                   required
+                  :maxlength="CONTACT_LIMITS.nameChars"
                 />
               </div>
               
@@ -72,10 +82,11 @@
                 <label for="lastName" class="form-label">Last Name</label>
                 <input 
                   type="text" 
-                  id="lastName" 
+                  id="lastName" autocomplete="family-name" 
                   v-model="formData.lastName"
                   class="form-input"
                   required
+                  :maxlength="CONTACT_LIMITS.nameChars"
                 />
               </div>
             </div>
@@ -84,10 +95,27 @@
               <label for="email" class="form-label">Email Address</label>
               <input 
                 type="email" 
-                id="email" 
+                id="email" autocomplete="email" 
                 v-model="formData.email"
                 class="form-input"
                 required
+                :maxlength="CONTACT_LIMITS.emailChars"
+              />
+            </div>
+
+            <!-- If you know, you know... Named & labeled so no browser autofill for an address,
+                 a phone number or the like recognizes it and fills it for a real visitor. -->
+            <div class="form-group hp-field" aria-hidden="true">
+              <label for="hp-field-x7">Leave this field empty</label>
+              <input 
+                type="text" 
+                id="hp-field-x7" 
+                name="hp-field-x7"
+                v-model="hp"
+                tabindex="-1"
+                autocomplete="new-password"
+                data-1p-ignore
+                data-lpignore="true"
               />
             </div>
             
@@ -99,9 +127,13 @@
                 class="form-textarea"
                 rows="6"
                 required
+                :maxlength="CONTACT_LIMITS.messageChars"
               ></textarea>
             </div>
             
+            <!-- Cloudflare Turnstile, hidden and triggered on submit -->
+            <div ref="turnstileRef" class="turnstile-container" style="display:none;"></div>
+
             <button 
               type="submit" 
               class="submit-btn"
@@ -120,8 +152,40 @@
 </template>
 
 <script setup lang="ts">
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
+import { CONTACT_LIMITS } from '#shared/types/contact'
+import { isValidEmail } from '#shared/utils/validation'
+
+// Imported explicitly: a new composables/ file isn't auto-imported until the dev server restarts
+import { useNotice } from '~/composables/useNotice'
+
+// Live Seattle time. The server renders it, and the browser hydrates from the same
+// timestamp and the same hand-built format, so both produce identical text. useState
+// carries the timestamp over. toLocaleTimeString can differ between Node and browsers,
+// e.g. a narrow no-break space before "PM". After hydration it updates every 10 s.
+const now = useState('contact-now', () => Date.now())
+let timeInterval: ReturnType<typeof setInterval> | null = null
+
+const timeFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true
+})
+
+const localTime = computed(() => {
+  const parts = timeFormat.formatToParts(now.value)
+  const getPart = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value ?? ''
+  return `${getPart('hour')}:${getPart('minute')} ${getPart('dayPeriod')}`
+})
+
+onMounted(() => {
+  now.value = Date.now()
+  timeInterval = setInterval(() => { now.value = Date.now() }, 10000)
+})
+
+onUnmounted(() => {
+  if (timeInterval) clearInterval(timeInterval)
+})
 
 const formData = ref({
   firstName: '',
@@ -130,72 +194,70 @@ const formData = ref({
   message: ''
 })
 
+const hp = ref('')
 const isSubmitting = ref(false)
-const notification = ref<{ show: boolean; type: 'success' | 'error'; message: string }>({
-  show: false,
-  type: 'success',
-  message: ''
-})
+const turnstileRef = ref<HTMLElement | null>(null)
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const { getToken: getTurnstileToken } = useTurnstile()
+
+// Turnstile: triggered on submit, not on mount
+const getContactTurnstileToken = () => getTurnstileToken(turnstileRef, { size: 'flexible', toggleDisplay: true })
+
+const { notice, showNotice, hideNotice } = useNotice()
 
 const isFormValid = computed(() => {
   return (
     formData.value.firstName.trim() !== '' &&
     formData.value.lastName.trim() !== '' &&
     formData.value.email.trim() !== '' &&
-    emailRegex.test(formData.value.email) &&
+    isValidEmail(formData.value.email) &&
     formData.value.message.trim() !== ''
   )
 })
 
-const showNotification = (type: 'success' | 'error', message: string) => {
-  notification.value = { show: true, type, message }
-  
-  setTimeout(() => {
-    notification.value.show = false
-  }, 5000)
-}
-
-const dismissNotification = () => {
-  notification.value.show = false
-}
-
 const handleSubmit = async () => {
   if (!isFormValid.value || isSubmitting.value) return
   
+  // If you know, you know...
+  if (hp.value) {
+    showNotice('success', 'Message sent successfully!')
+    return
+  }
+
   isSubmitting.value = true
+
+  // Get Turnstile token
+  let token = ''
+  try {
+    token = await getContactTurnstileToken()
+  } catch {
+    isSubmitting.value = false
+    showNotice('error', 'Verification failed. Please try again.')
+    return
+  }
   
   try {
-    // TODO: Replace with actual API call
-    // const response = await fetch('/api/contact', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(formData.value)
-    // })
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    
-    // Simulate success (change to throw error to test failure)
-    const success = true
-    
-    if (success) {
-      showNotification('success', 'Sending messages doesn\'t work just yet, but thanks for trying!')
-
-      // showNotification('success', 'Message sent successfully!')
-      // Clear form on success
-      formData.value = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        message: ''
+    await $fetch('/api/contact', {
+      method: 'POST',
+      body: {
+        firstName: formData.value.firstName,
+        lastName: formData.value.lastName,
+        email: formData.value.email,
+        message: formData.value.message,
+        turnstileToken: token,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
       }
-    } else {
-      throw new Error('Failed to send message')
+    })
+
+    showNotice('success', 'Message sent successfully!')
+    formData.value = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      message: ''
     }
   } catch (error) {
-    showNotification('error', 'Something went wrong. Please try again.')
+    showNotice('error', 'Something went wrong. Please try again.')
   } finally {
     isSubmitting.value = false
   }
@@ -206,15 +268,19 @@ const handleSubmit = async () => {
 .contact-page {
   min-height: calc(100vh - 80px);
   padding: 4rem 2rem;
+  /* Centers the content in the space below the navbar. The layout reserves 80px for the navbar. */
+  display: flex;
+  align-items: center;
 }
 
 .contact-container {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4rem;
-  align-items: start;
+  align-items: center;
 }
 
 .contact-info {
@@ -222,14 +288,13 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 500px;
 }
 
 .contact-title {
   font-size: clamp(3rem, 5vw, 4.5rem);
   font-weight: 700;
   margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%, #3b82f6 200%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%, var(--accent) 200%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -239,108 +304,85 @@ const handleSubmit = async () => {
 .contact-description {
   font-size: 1.125rem;
   line-height: 1.8;
-  opacity: 0.8;
-  margin-bottom: 3rem;
+  opacity: 0.7;
+  margin-bottom: 1.5rem;
 }
 
-.feedback-section {
+/* ── Location hint ── */
+.contact-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  opacity: 0.45;
   margin-bottom: 2rem;
 }
 
-.feedback-text {
-  font-size: 0.9375rem;
-  opacity: 0.7;
+.hint-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
-.feedback-link {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.feedback-link::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease;
-}
-
-.feedback-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-.social-links {
+/* ── Social rows ── */
+.social-rows {
   display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
 }
 
-.social-link {
-  width: 56px;
-  height: 56px;
+.social-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: all 0.3s ease;
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
   text-decoration: none;
-  --hover-color: #3b82f6;
-  --hover-color-light: #60a5fa;
+  color: inherit;
+  border: 1px solid;
+  transition: all 0.2s ease;
 }
 
-:global(.layout-dark) .social-link {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+.social-row:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
 }
 
-:global(.layout-light) .social-link {
-  background-color: rgba(0, 0, 0, 0.05);
-  color: #111111;
+.social-row-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--accent);
 }
 
-.social-link:hover {
-  transform: translateY(-3px);
-  background: linear-gradient(135deg, var(--hover-color) 0%, var(--hover-color-light) 100%);
-  color: white;
+.social-row-label {
+  font-weight: 600;
+  font-size: 0.9375rem;
 }
 
-:global(.layout-dark) .social-link:hover {
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+.social-row-handle {
+  flex: 1;
+  font-size: 0.85rem;
+  opacity: 0.4;
+  text-align: right;
 }
 
-:global(.layout-light) .social-link:hover {
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+.social-row-arrow {
+  width: 14px;
+  height: 14px;
+  opacity: 0.25;
+  flex-shrink: 0;
+  transition: opacity 0.2s;
 }
 
-.social-icon {
-  width: 28px;
-  height: 28px;
+.social-row:hover .social-row-arrow {
+  opacity: 0.6;
 }
 
 .contact-form-wrapper {
   padding: 2.5rem;
   border-radius: 1.25rem;
-}
-
-:global(.layout-dark) .contact-form-wrapper {
-  background-color: #1a1a1a;
-}
-
-:global(.layout-light) .contact-form-wrapper {
-  background-color: #f5f5f5;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .contact-form {
@@ -371,45 +413,29 @@ const handleSubmit = async () => {
 .form-textarea {
   padding: 0.875rem 1rem;
   border-radius: 0.5rem;
-  border: 2px solid;
+  border: 1px solid; /* same weight as the social links beside the form */
   font-size: 1rem;
   transition: all 0.3s ease;
   font-family: inherit;
 }
 
-:global(.layout-dark) .form-input,
-:global(.layout-dark) .form-textarea {
-  background-color: #2a2a2a;
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #e5e5e5;
-}
-
-:global(.layout-light) .form-input,
-:global(.layout-light) .form-textarea {
-  background-color: #e8e8e8;
-  border-color: rgba(0, 0, 0, 0.1);
-  color: #000000;
-}
-
 .form-input:focus,
 .form-textarea:focus {
-  outline: none;
-  border-color: #3b82f6;
-}
-
-:global(.layout-dark) .form-input:focus,
-:global(.layout-dark) .form-textarea:focus {
-  background-color: #161616;
-}
-
-:global(.layout-light) .form-input:focus,
-:global(.layout-light) .form-textarea:focus {
-  background-color: #f0f0f0;
+  border-color: var(--accent);
 }
 
 .form-textarea {
   resize: vertical;
   min-height: 120px;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .submit-btn {
@@ -422,7 +448,7 @@ const handleSubmit = async () => {
   border: none;
   font-weight: 600;
   font-size: 1rem;
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: var(--accent-gradient);
   color: white;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -533,15 +559,21 @@ const handleSubmit = async () => {
 @media (max-width: 968px) {
   .contact-container {
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 1rem;
   }
   
   .contact-info {
     text-align: center;
   }
   
-  .social-links {
+  .contact-hint {
     justify-content: center;
+  }
+
+  .social-rows {
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -562,6 +594,12 @@ const handleSubmit = async () => {
     right: 1rem;
     left: 1rem;
     min-width: auto;
+  }
+
+  /* The email address is much longer than the other handles, so it's a little smaller
+     on phones */
+  .social-row-handle-email {
+    font-size: 0.75rem;
   }
 }
 </style>

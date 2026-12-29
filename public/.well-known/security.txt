@@ -1,0 +1,8 @@
+# Security Policy for alexmontes.net
+# https://securitytxt.org / RFC 9116
+
+Contact: mailto:contact@alexmontes.net
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://alexmontes.net/.well-known/security.txt
+Policy: https://github.com/amontes261/Podium/security/policy

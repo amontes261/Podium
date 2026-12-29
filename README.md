@@ -1,75 +1,60 @@
-# Nuxt Minimal Starter
+# Welcome to my Podium
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+*Podium* is a personal portfolio built on [Nuxt 4](https://nuxt.com), deployed via [Cloudflare](https://workers.cloudflare.com), and served at [alexmontes.net](https://alexmontes.net). It includes project write-ups, my journey & skills, and more.
 
-## Setup
+## Tech stack
 
-Make sure to install dependencies:
+| Area | Tools |
+| --- | --- |
+| Framework | Nuxt 4, Vue 3, TypeScript |
+| UI | Nuxt UI, Nuxt Image, Nuxt Fonts, Iconify |
+| Content | Nuxt Content (Markdown & YAML) |
+| Hosting | Cloudflare Workers, Workers AI, CF Turnstile |
+| Backend | A separate FastAPI service for communications |
+
+## Getting started
+
+Requires Node.js 26.
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The site runs at `http://localhost:3000`.
 
-Build the application for production:
+### Environment variables
 
-```bash
-# npm
-npm run build
+Create a `.env` file in the project root:
 
-# pnpm
-pnpm build
+| Variable | Used for |
+| --- | --- |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare's Turnstile widget. |
+| `NUXT_TURNSTILE_SECRET_KEY` | Verifies Turnstile on the chat |
+| `NUXT_CHAT_SECRET` | Signs the chat's pass cookie & answers |
+| `NUXT_CLOUDFLARE_ACCOUNT_ID` | Workers AI over REST |
+| `NUXT_CLOUDFLARE_AI_TOKEN` | Workers AI over REST |
+| `NUXT_CHAT_MODEL` | Optional: overrides the chat model |
+| `NUXT_CAT_API_KEY` | [TheCatAPI](https://thecatapi.com) key for the error page's cat GIF(s) |
+| `NUXT_PUBLIC_SITE_URL` | Optional: base URL for link previews |
+| `PODIUM_API_ORIGIN` | The API's base URL |
 
-# yarn
-yarn build
+## Scripts
 
-# bun
-bun run build
-```
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the dev server |
+| `npm run build` | Builds for production |
+| `npm run preview` | Serves the production build locally |
+| `npm run generate` | Pre-renders a static version |
 
-Locally preview production build:
+## Deployment
 
-```bash
-# npm
-npm run preview
+The site runs on Cloudflare Workers. In production the Worker needs:
 
-# pnpm
-pnpm preview
+- **Bindings:** `AI` (Workers AI), `CHAT_LIMITER` (rate limiting) and `DB` (D1, for Nuxt Content)
+- **Env Vars:** `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_TURNSTILE_SECRET_KEY`, `NUXT_CHAT_SECRET`, `NUXT_CAT_API_KEY` and `PODIUM_API_HEADER`
 
-# yarn
-yarn preview
+## Security
 
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+To report issues or vulnerabilities, please see [security.txt](https://alexmontes.net/.well-known/security.txt) for the most up-to-date security configuration.

@@ -1,0 +1,53 @@
+# "Tech I've Used" on the About page.
+# Each category becomes a switcher tab. The list a skill is in sets its tier row.
+# Order inside a list doesn't matter. The page sorts each row A-Z.
+categories:
+  - key: languages
+    label: Languages
+    proficient: [C++, HTML, Java, JavaScript, Python, TypeScript]
+    intermediate: [C, CSS, SQL, YAML]
+    familiar: [Dart, GraphQL]
+
+  - key: frameworks
+    label: Frameworks
+    proficient: [Node.js, Nuxt, Vue.js, Selenium]
+    intermediate: [Cypress, Django, Flask, NLTK, OpenCV, Pandas, PyTorch, React, Vuetify]
+    familiar: [Flutter, Jest, SciPy, Tensorflow]
+
+  - key: tools
+    label: Tools
+    proficient: [Cloudflare, Home Assistant, iOS, LLMs, NGINX, Postman, TrueNAS]
+    intermediate: [Docker, Firebase, Git, GitHub Actions, Xcode]
+    familiar: [Active Directory, Jenkins, Netlify]
+
+# The "AWS Services I've Worked With" strip has no tiers. Dot colors come from useTagColors.
+aws:
+  - API Gateway
+  - Athena
+  - Aurora & RDS
+  - Bedrock
+  - CloudFormation
+  - CloudFront
+  - CloudTrail
+  - CloudWatch
+  - Code Family
+  - DynamoDB
+  - EC2
+  - ECR
+  - ECS
+  - ElastiCache
+  - EventBridge
+  - Fargate
+  - Firehose
+  - Glue
+  - IAM
+  - Lambda
+  - OpenSearch
+  - Route 53
+  - S3 Family
+  - Secrets Manager
+  - SES
+  - Snow Family
+  - SNS
+  - SQS
+  - VPC

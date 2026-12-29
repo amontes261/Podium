@@ -5,18 +5,19 @@
     </Head>
     
     <div class="page-container">
-      <img width="75" :src="isDark ? '/logo_white.png' : '/logo_black.png'" alt="Logo" />
+      <img width="100" :src="isDark ? '/logo_white.png' : '/logo_black.png'" alt="Logo" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useIsDark } from '~/composables/useIsDark'
+
 definePageMeta({
   layout: 'blank'
 })
 
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
+const isDark = useIsDark()
 </script>
 
 <style scoped>
