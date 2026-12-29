@@ -1,0 +1,39 @@
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [alpha, beta, prod]
+
+# A newer push cancels a deploy that is still running
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }} # Holds the stage's D1_DATABASE_ID secret
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - run: npm install
+
+      # Writes .output and the wrangler config that the deploy step reads
+      - run: npm run build
+        env:
+          DEPLOY_STAGE: ${{ github.ref_name }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          wranglerVersion: '4'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

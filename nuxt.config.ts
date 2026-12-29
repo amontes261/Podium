@@ -1,4 +1,16 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+// The deploy workflow sets DEPLOY_STAGE from the branch name. Local builds use alpha.
+const STAGES = {
+  alpha: { worker: 'podium-alpha', limiterNamespace: '1001' },
+  beta: { worker: 'podium-beta', limiterNamespace: '1002' },
+  prod: { worker: 'podium', limiterNamespace: '1003' }
+} as const
+
+const stageName = process.env.DEPLOY_STAGE || 'alpha'
+if (!(stageName in STAGES)) throw new Error(`Unknown DEPLOY_STAGE "${stageName}"`)
+const stage = STAGES[stageName as keyof typeof STAGES]
+
 export default defineNuxtConfig({
     compatibilityDate: '2025-07-15',
     devtools: { enabled: true },
@@ -94,6 +106,28 @@ export default defineNuxtConfig({
         }
       }
     },
+    nitro: {
+      preset: 'cloudflare_module',
+      cloudflare: { // Cloudflare Workers Deployments
+        deployConfig: true,
+        nodeCompat: true,
+        wrangler: {
+          name: stage.worker,
+          d1_databases: [ // Nuxt Content serves pages from this DB
+            { binding: 'DB', database_name: `${stage.worker}-content`, database_id: process.env.D1_DATABASE_ID || '' }
+          ],
+          ai: { binding: 'AI' },
+
+          // Nitro ships an older copy of Wrangler's config types that lacks ratelimits.
+          // Wrangler itself supports it, and Nitro copies it into the config as is.
+          // @ts-expect-error - Remove this once Nitro's types include ratelimits
+          ratelimits: [ // Read by server/utils/rateLimit.ts. Cloudflare allows a period of 10 or 60 seconds
+            { name: 'CHAT_LIMITER', namespace_id: stage.limiterNamespace, simple: { limit: 10, period: 60 } }
+          ]
+        }
+      }
+    },
+
     colorMode: {
       preference: 'dark',
       fallback: 'dark',
